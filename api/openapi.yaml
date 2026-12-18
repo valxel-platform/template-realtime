@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info:
+  title: Realtime gateway API
+  version: 1.0.0
+  description: >
+    Live updates as Server-Sent Events. A message reaches a stream that follows its channel, in the
+    caller's tenant, when the caller holds one of the message's readers. Errors are RFC 9457 problem
+    details.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+paths:
+  /stream:
+    get:
+      operationId: stream
+      tags: [stream]
+      summary: Follow channels as Server-Sent Events
+      description: >
+        Each event is named `message`; its id is the message's id and its data the message's payload
+        (JSON). Comments keep an idle stream open. The stream ends when the caller's token expires,
+        or after the server's maximum; reconnect, and refetch state from the product's API: missed
+        messages aren't replayed.
+      parameters:
+        - name: channels
+          in: query
+          required: true
+          description: 1 to 20 channel names, comma-separated (lowercase letters, digits, . _ : -)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "400":
+          $ref: '#/components/responses/Problem'
+        "403":
+          $ref: '#/components/responses/Problem'
+        "404":
+          description: Live updates aren't on for this caller (the product's flag)
+        "429":
+          description: Too many streams open for this caller, or on this server
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+  responses:
+    Problem:
+      description: An error, as a problem detail
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

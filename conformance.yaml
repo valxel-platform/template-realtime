@@ -1,0 +1,23 @@
+# The template conformance suite (.github/scripts/conformance.py, managed by the platform): the built
+# image does what every realtime repo must: a caller with the permission opens a stream (it lasts
+# REALTIME_MAX_STREAM here), which reads the product's flag, is audited, traced and counted.
+image: "template-realtime:ci"  # the tag CI builds
+command: "./gradlew bootRun"  # conformance.py local: the app as a process
+port: 8080
+ready: http://127.0.0.1:8081/actuator/health
+metrics: http://127.0.0.1:8081/actuator/prometheus
+audience: template-api   # access.yaml's audience
+env:
+  APP_ISSUER: "{issuer}"
+  APP_AUDIENCE: "{audience}"
+  AUDIT_SINK: log
+  FLAGS_URL: "{ofrep}"
+  PRODUCT: conformance
+  ENVIRONMENT: ci
+  REALTIME_MAX_STREAM: PT3S
+  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: "{otlp}/v1/traces"
+steps:
+  - method: GET
+    path: /api/v1/stream?channels=orders
+    token: {resource_access: {template-api: {roles: [realtime.subscribe]}}, organization: {north-clinic: {}}}
+checks: [audit, tracing, flags, events]

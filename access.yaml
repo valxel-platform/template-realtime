@@ -1,0 +1,7 @@
+# Who may call each endpoint of this service (com.valxel.service.security.AccessFile). The Valxel
+# SDLC writes it from the design's Access section (G4) and fails the build when it uses a permission
+# the design didn't approve. An endpoint missing here is refused, whatever the caller's token holds.
+audience: template-api                  # this API's client in the product's realm = APP_AUDIENCE
+endpoints:
+  GET /api/v1/stream: realtime.subscribe  # who may open a stream; what it then carries is each message's readers
+calls: []                               # APIs this one may exchange a person's token for

@@ -1,0 +1,124 @@
+spring:
+  application:
+    name: template-realtime
+  threads:
+    virtual:
+      enabled: true          # Java 21 virtual threads for request handling
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  # Health and metrics on an internal port: no endpoint in workload.yaml exposes it, so only the
+  # platform (probes, Prometheus) reaches it, and the API port serves the API alone.
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true         # /actuator/health/liveness and /readiness for the platform
+      show-details: never
+  observations:
+    key-values:
+      service: ${spring.application.name}
+  # Traces: OpenTelemetry, exported over OTLP when the data plane's collector is set, e.g.
+  # MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT=http://otel-collector:4318/v1/traces
+  # The collector samples, so the service records every trace it takes part in.
+  tracing:
+    sampling:
+      probability: 1.0
+  # Metrics stay on /actuator/prometheus (the platform scrapes it); OTLP metrics push is off.
+  # Request latency in fixed buckets, the same boundaries the Python templates publish (their
+  # http_metrics.py), so one query reads every component: http_server_requests_seconds_bucket by
+  # uri, status and outcome.
+  metrics:
+    distribution:
+      slo:
+        http.server.requests: 5ms,10ms,25ms,50ms,100ms,250ms,500ms,1000ms,2500ms,5000ms,10000ms
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+logging:
+  structured:
+    format:
+      console: ecs            # JSON logs; never log request bodies, identifiers or tokens
+
+# Error reports (com.valxel.service.observability.ErrorReports). Sentry starts only when SENTRY_DSN
+# is set (no sentry.dsn here, so an unset DSN leaves Sentry off entirely). Unhandled exceptions and
+# ERROR logs become events, grouped into issues; their alerts reach the SDLC tool.
+sentry:
+  environment: ${ENVIRONMENT:local}
+  release: ${SENTRY_RELEASE:}
+  send-default-pii: false
+  max-request-body-size: none
+  # Every report names its component, so the SDLC tool routes its issues to it.
+  tags:
+    component: ${spring.application.name}
+  logging:
+    minimum-event-level: error
+    minimum-breadcrumb-level: error
+
+app:
+  security:
+    enabled: true
+    # The product's Keycloak realm (com.valxel.service.security). Without both, the service refuses
+    # to start rather than run unauthenticated or accept tokens issued for anything else.
+    issuer: ${APP_ISSUER:}                     # https://id.<domain>/realms/<product>
+    audience: ${APP_AUDIENCE:}                 # this API's client in the realm, e.g. emr-intake
+    tenant-claim: ${APP_TENANT_CLAIM:organization}   # the token claim naming the caller's tenant (Keycloak organizations)
+    access-file: ${APP_ACCESS_FILE:classpath:access.yaml}   # who may call each endpoint
+  # Audit trail (com.valxel.service.audit): kafka in deployed environments, log locally.
+  audit:
+    sink: ${AUDIT_SINK:log}
+    bootstrap: ${AUDIT_KAFKA_BOOTSTRAP:}
+    topic: ${AUDIT_TOPIC:audit.v1}
+    # true: a request whose audit record can't be published fails (503); required for phi and
+    # payments. false (general data only): records are sent without waiting, batched, and a Kafka
+    # outage drops records (logged) instead of failing requests.
+    required: ${AUDIT_REQUIRED:true}
+    product: ${PRODUCT:}
+    environment: ${ENVIRONMENT:}
+    data-class: ${DATA_CLASS:general}    # general | phi | payments
+    # kafka: { security.protocol: SASL_SSL, sasl.mechanism: SCRAM-SHA-512, sasl.jaas.config: ... }
+    # phi and payments products must set security.protocol to SSL or SASL_SSL, or the service
+    # refuses to start (audit and events alike).
+  # Domain events (com.valxel.service.events): every change is published to Kafka first, and the
+  # event workers keep the data stores up to date. kafka in deployed environments, log locally.
+  events:
+    sink: ${EVENTS_SINK:log}
+    bootstrap: ${EVENTS_KAFKA_BOOTSTRAP:}
+    topic-prefix: ${EVENTS_TOPIC_PREFIX:local.template-realtime}   # topics are <prefix>.<entity>.v1
+    source: ${EVENTS_SOURCE:}                                     # e.g. emr/intake-api
+    timeout-ms: ${EVENTS_TIMEOUT_MS:5000}
+    # kafka: { security.protocol: SASL_SSL, sasl.mechanism: SCRAM-SHA-512, sasl.jaas.config: ... }
+  # Live updates (com.valxel.service.realtime): messages read from these topics, on the same Kafka as
+  # app.events, fanned out to the streams that may see them. Streams end at the token's expiry or
+  # after max-stream, whichever is first; the client reconnects.
+  realtime:
+    topics: ${REALTIME_TOPICS:local.template-realtime.realtime.v1}   # comma-separated
+    max-stream: ${REALTIME_MAX_STREAM:PT30M}
+    heartbeat: PT25S
+    max-channels: 20
+    max-per-user: ${REALTIME_MAX_PER_USER:5}
+    max-streams: ${REALTIME_MAX_STREAMS:2000}
+    queue: 256
+  # Feature flags: the product's Flipt, read over OFREP. Unset, every flag reads as off.
+  flags:
+    url: ${FLAGS_URL:}
+    environment: ${FLAGS_ENVIRONMENT:}   # e.g. production
+    namespace: ${FLAGS_NAMESPACE:}       # e.g. emr
+    token: ${FLAGS_TOKEN:}               # only if the product's Flipt requires one for evaluation
+    cache-seconds: ${FLAGS_CACHE_SECONDS:30}   # each answer is reused this long, per flag and user

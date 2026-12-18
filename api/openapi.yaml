@@ -25,7 +25,7 @@ paths:
         - name: channels
           in: query
           required: true
-          description: 1 to 20 channel names, comma-separated (lowercase letters, digits, . _ : -)
+          description: "1 to 20 channel names, comma-separated (lowercase letters, digits, and . _ : -)"
           schema:
             type: string
       responses:

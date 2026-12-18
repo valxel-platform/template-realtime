@@ -3,7 +3,10 @@ package com.valxel.service.realtime;
 import com.valxel.service.events.EventsProperties;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.function.Supplier;
+import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -27,14 +30,21 @@ public class KafkaFanout implements SmartLifecycle {
     private final RealtimeProperties props;
     private final Subscribers subscribers;
     private final ObjectMapper mapper;
+    private final Supplier<Consumer<String, String>> consumers;
     private volatile boolean running;
     private Thread thread;
 
     public KafkaFanout(EventsProperties kafka, RealtimeProperties props, Subscribers subscribers, ObjectMapper mapper) {
+        this(kafka, props, subscribers, mapper, () -> new KafkaConsumer<>(config(kafka)));
+    }
+
+    KafkaFanout(EventsProperties kafka, RealtimeProperties props, Subscribers subscribers, ObjectMapper mapper,
+            Supplier<Consumer<String, String>> consumers) {
         this.kafka = kafka;
         this.props = props;
         this.subscribers = subscribers;
         this.mapper = mapper;
+        this.consumers = consumers;
     }
 
     static Properties config(EventsProperties kafka) {
@@ -59,9 +69,9 @@ public class KafkaFanout implements SmartLifecycle {
 
     private void run() {
         while (running) {
-            try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(config(kafka))) {
+            try (Consumer<String, String> consumer = consumers.get()) {
                 List<TopicPartition> partitions = props.topics().stream()
-                        .flatMap(t -> consumer.partitionsFor(t).stream())
+                        .flatMap(t -> Optional.ofNullable(consumer.partitionsFor(t)).orElse(List.of()).stream())
                         .map(p -> new TopicPartition(p.topic(), p.partition()))
                         .toList();
                 if (partitions.isEmpty()) {

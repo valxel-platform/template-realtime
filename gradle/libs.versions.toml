@@ -13,4 +13,4 @@ pact-provider-junit5 = { module = "au.com.dius.pact.provider:junit5", version.re
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
-openapi-generator = { id = "org.openapi.generator", version = "7.17.0" }
+openapi-generator = { id = "org.openapi.generator", version = "7.28.0" }

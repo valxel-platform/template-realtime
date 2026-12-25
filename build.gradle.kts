@@ -5,7 +5,7 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 // (GHSA-xxph-c9ww-hj94). Drop each
 // once the plugin brings the fixed version.
 buildscript {
-    dependencies { classpath(platform("com.fasterxml.jackson:jackson-bom:2.21.10")) }
+    dependencies { classpath(platform("com.fasterxml.jackson:jackson-bom:2.23.1")) }
     configurations.classpath {
         resolutionStrategy.eachDependency {
             // handlebars only: handlebars-jackson2 stopped at 4.3.1 (renamed), and still works with it

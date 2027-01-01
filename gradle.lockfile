@@ -2,7 +2,7 @@
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :dependencies --write-locks
-at.yawk.lz4:lz4-java:1.16.0=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
+at.yawk.lz4:lz4-java:1.17.1=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
 au.com.dius.pact.core:matchers:4.7.7=testCompileClasspath,testRuntimeClasspath
 au.com.dius.pact.core:model:4.7.7=testCompileClasspath,testRuntimeClasspath
 au.com.dius.pact.core:pactbroker:4.7.7=testCompileClasspath,testRuntimeClasspath
@@ -119,13 +119,13 @@ io.prometheus:prometheus-metrics-exposition-formats:1.10.0=productionRuntimeClas
 io.prometheus:prometheus-metrics-exposition-textformats:1.10.0=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
 io.prometheus:prometheus-metrics-model:1.10.0=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
 io.prometheus:prometheus-metrics-tracer-common:1.10.0=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
-io.sentry:sentry-bom:8.69.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-io.sentry:sentry-logback:8.69.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-io.sentry:sentry-reactor:8.69.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-io.sentry:sentry-spring-7:8.69.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-io.sentry:sentry-spring-boot-4-starter:8.69.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-io.sentry:sentry-spring-boot-4:8.69.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
-io.sentry:sentry:8.69.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+io.sentry:sentry-bom:8.69.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+io.sentry:sentry-logback:8.69.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+io.sentry:sentry-reactor:8.69.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+io.sentry:sentry-spring-7:8.69.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+io.sentry:sentry-spring-boot-4-starter:8.69.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+io.sentry:sentry-spring-boot-4:8.69.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
+io.sentry:sentry:8.69.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 jakarta.activation:jakarta.activation-api:2.1.4=testCompileClasspath,testRuntimeClasspath
 jakarta.annotation:jakarta.annotation-api:3.0.0=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 jakarta.validation:jakarta.validation-api:3.1.1=compileClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
